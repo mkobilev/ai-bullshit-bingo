@@ -1,0 +1,5 @@
+# AI Bullshit Bingo. Сделано by Max Kobilev — https://github.com/mkobilev
+User-agent: *
+Allow: /
+
+Sitemap: https://mkobilev.github.io/ai-bullshit-game/sitemap.xml

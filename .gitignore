@@ -1,0 +1,6 @@
+# Локальные папки сервисов и следы операционной системы
+.mimosa/
+.zcode/
+.taste-skill/
+Thumbs.db
+.DS_Store
