@@ -14,7 +14,7 @@
   --baize: #2b4a3f;
   --paper: #fcfbf7;
   --ink: #000;
-  --muted: #5c5a54;
+  --muted: #52504a;
   --rule: #c9c6be;
   --rule-strong: #8f8b82;
   --red: #cf2e21;
@@ -25,6 +25,8 @@
   --display: "PT Sans Narrow", "Arial Narrow", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
   --head-h: 44px;
   --cell-h: clamp(76px, 12vh, 108px);
+  --sheet-gap: clamp(8px, 2vh, 32px);
+  --sheet-pad: clamp(14px, 3.2vh, 32px);
 }
 @supports (height: 1svh) {
   :root { --cell-h: clamp(76px, 12svh, 108px); }
@@ -40,14 +42,21 @@ body { margin: 0; color: var(--ink); font: 400 16px/1.45 var(--text); }
 /* ---------- лист с карточкой ---------- */
 .sheet {
   width: min(1000px, calc(100% - 16px));
-  margin: clamp(8px, 2vh, 32px) auto;
-  padding: clamp(12px, 2.6vh, 28px) clamp(8px, 2.9vw, 28px);
+  margin: var(--sheet-gap) auto;
+  padding: var(--sheet-pad) clamp(8px, 2.9vw, 28px);
   background: var(--paper);
   box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 24px 60px -16px rgba(0, 0, 0, .65);
 }
 @media (min-width: 640px) {
   .sheet { width: min(1000px, calc(100% - 48px)); }
 }
+/* первый экран целиком под игру: секция высотой во viewport, внутри неё лист-карточка;
+   следующий раздел не выглядывает на старте */
+.screen { display: flex; min-height: 100vh; padding: var(--sheet-gap) 0; }
+@supports (height: 1svh) {
+  .screen { min-height: 100svh; }
+}
+#sheet { margin: 0 auto; display: flex; flex-direction: column; justify-content: space-between; }
 .sheet-head { margin-bottom: clamp(8px, 1.6vh, 16px); }
 .sheet h1 {
   margin: 0;
@@ -97,11 +106,12 @@ body { margin: 0; color: var(--ink); font: 400 16px/1.45 var(--text); }
 .cell .phrase { display: block; }
 .free-note { display: block; margin-top: 3px; font-size: .75em; line-height: 1.15; color: var(--muted); }
 
-/* красные пометки поверх карточки */
+/* красные пометки поверх карточки: слой-контейнер, в нём каждая пометка — свой маленький svg */
 .ink {
-  position: absolute; inset: 0; width: 100%; height: 100%;
+  position: absolute; inset: 0;
   overflow: visible; pointer-events: none; z-index: 2;
 }
+.ink .mark { position: absolute; overflow: visible; }
 .ink path { fill: none; stroke: var(--red); stroke-linecap: round; stroke-linejoin: round; }
 .ink .ring { stroke-width: 2.6px; stroke-opacity: .92; }
 .ink .strike { stroke-width: 5.5px; stroke-opacity: .5; }
@@ -164,23 +174,81 @@ body { margin: 0; color: var(--ink); font: 400 16px/1.45 var(--text); }
 .btn-primary:hover { background: #2a2925; }
 .btn:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
-/* ---------- второй лист: правила и весь список ---------- */
-.sheet + .sheet { margin-top: clamp(10px, 2vh, 28px); }
-.sheet--more > section + section { margin-top: clamp(22px, 4vh, 40px); padding-top: clamp(16px, 3vh, 28px); border-top: 2px solid var(--ink); }
-.sheet--more p { margin: 0; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
-.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px clamp(24px, 5vw, 64px); }
+/* ---------- второй лист: правила, свои фразы, весь список ---------- */
+/* отступ между листами даёт нижнее поле первого экрана */
+.screen + .sheet { margin-top: 0; }
+.sheet--more p { margin: 0; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; text-wrap: pretty; }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px clamp(24px, 5vw, 64px); }
 .rules { margin: 0; padding-left: 1.4em; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
-.rules li { margin: 0 0 8px; padding-left: 4px; }
+.rules li { margin: 0 0 8px; padding-left: 4px; text-wrap: pretty; }
 .rules li::marker { font: 700 1em var(--display); }
-.sheet--more .catalog-intro { margin-bottom: 14px; color: var(--muted); font-size: 15px; }
-.catalog { columns: 13rem 4; column-gap: clamp(1.4rem, 3vw, 2.2rem); }
-.catalog-group { break-inside: auto; }
-.catalog-group h3 { break-after: avoid; margin: 0 0 2px; font: 700 21px / 1.2 var(--display); }
-.catalog-group h3 .count { color: var(--muted); font: 400 15px / 1 var(--text); }
-.catalog-group ul { margin: 0 0 12px; padding: 0; list-style: none; }
-.catalog-group li { padding: 2px 0; font-size: 15px; line-height: 1.35; break-inside: avoid; }
+.how section > .btn { margin-top: 16px; }
+
+/* пример отмеченного ряда: пять кружков, линия и штамп */
+.demo { position: relative; container-type: inline-size; margin-top: clamp(22px, 4vh, 40px); }
+.demo-row { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 2px solid var(--ink); }
+.demo-cell {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 92px; padding: 10px clamp(4px, 1.2cqw, 12px);
+  border-right: 1px solid var(--rule);
+  font-size: clamp(11.5px, 3.05cqw, 16.5px); line-height: 1.22; text-align: center; text-wrap: balance; overflow-wrap: break-word;
+}
+.demo-cell > span { position: relative; }
+.demo-cell:last-child { border-right: 0; }
+@container (width < 480px) {
+  .demo-cell { hyphens: auto; }
+}
+.demo-ring { position: absolute; left: 3px; top: 5px; width: calc(100% - 6px); height: calc(100% - 10px); overflow: visible; pointer-events: none; }
+.demo-ring path, .demo-ink path { fill: none; stroke: var(--red); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.demo-ring path { stroke-width: 2.6px; stroke-opacity: .92; }
+.demo-ink { position: absolute; left: 0; top: 50%; width: 100%; height: 14px; translate: 0 -50%; overflow: visible; pointer-events: none; }
+.demo-ink .strike { stroke-width: 5.5px; stroke-opacity: .5; }
+.demo-stamp {
+  position: absolute; right: 2.5%; top: 50%; width: clamp(84px, 11vw, 124px); height: auto;
+  translate: 0 -50%; rotate: -8deg; overflow: visible;
+  filter: url(#roughen);
+}
+.demo-stamp-box { fill: rgba(252, 251, 247, .9); stroke: var(--red); stroke-width: 3; }
+.demo-stamp-inner { fill: none; stroke: var(--red); stroke-width: 1.6; }
+.demo-stamp text {
+  fill: var(--red); font: 700 22px / 1 var(--display); text-transform: uppercase; letter-spacing: .06em;
+  text-anchor: middle; dominant-baseline: central;
+}
+/* на телефоне ряд узкий: штамп уходит под ряд, чтобы не закрывать фразы */
 @media (max-width: 640px) {
-  .catalog { columns: 9.5rem 2; }
+  .demo { padding-bottom: 46px; }
+  .demo-stamp { top: calc(100% - 38px); right: 3%; translate: 0 0; width: 76px; }
+}
+
+/* весь список фраз: свёрнут, раскрывается по клику */
+.catalog-box { margin-top: clamp(18px, 3vh, 28px); border: 2px solid var(--ink); }
+.catalog-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding: 10px 16px;
+  cursor: pointer; list-style: none;
+  font: 700 19px / 1.1 var(--display); text-transform: uppercase; letter-spacing: .03em;
+  transition: background-color .12s;
+}
+.catalog-toggle::-webkit-details-marker { display: none; }
+.catalog-toggle:hover { background: var(--tint); }
+.catalog-toggle:focus-visible { outline: 2px solid var(--red); outline-offset: -3px; }
+.catalog-toggle-meta { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font: 400 16px / 1 var(--text); }
+.catalog-toggle-meta .chev { flex: none; transition: rotate .15s; }
+.catalog-box[open] .catalog-toggle { background: var(--tint); }
+.catalog-box[open] .chev { rotate: 180deg; }
+.catalog-body { padding: clamp(14px, 2.4vh, 22px) 16px 18px; }
+.catalog-body .catalog-intro { margin-bottom: 14px; color: var(--muted); font-size: 16px; }
+.catalog { columns: 13.5rem 4; column-gap: clamp(1.4rem, 3vw, 2.2rem); }
+.catalog-group { break-inside: auto; }
+.catalog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; break-after: avoid; }
+.catalog-group h3 { margin: 0; font: 700 21px / 1.2 var(--display); }
+.catalog-group .count { color: var(--muted); font: 400 16px / 1.2 var(--text); white-space: nowrap; }
+.catalog-group ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.catalog-group li { padding: 2px 0; font-size: 16px; line-height: 1.35; break-inside: avoid; }
+@media (max-width: 640px) {
+  .catalog { columns: 9rem 2; }
+  .catalog-body { padding: 14px 12px 16px; }
 }
 
 /* ---------- подпись под игрой ---------- */
@@ -194,6 +262,7 @@ body { margin: 0; color: var(--ink); font: 400 16px/1.45 var(--text); }
   .site-foot { width: min(1000px, calc(100% - 48px)); }
 }
 .site-foot p { margin: 0; }
+.site-foot > a { display: inline-flex; align-items: center; min-height: 44px; }
 .site-foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .site-foot a:hover { color: #fff; text-decoration-thickness: 2px; }
 .site-foot a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }

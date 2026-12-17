@@ -206,14 +206,16 @@
     };
   }
 
-  // Все красные пометки живут в одном SVG поверх сетки: кружки и зачёркивания линий.
+  // Красные пометки поверх сетки: слой .ink, в нём кружок или зачёркивание — каждый свой маленький svg
+  // размером в пиксели 1:1, так что толщина линии не зависит от масштаба.
+  const MARK_PAD = 4;
+
   function layoutInk(anim) {
     anim = anim || {};
     if (!card || card.cells.length !== 25) { ink.replaceChildren(); return; }
     const br = board.getBoundingClientRect();
     if (!br.width || !br.height) return;
-    ink.setAttribute('viewBox', `0 0 ${br.width} ${br.height}`);
-    const parts = [];
+    const marks = [];
     card.cells.forEach((c, i) => {
       if (!card.marks[i]) return;
       const cr = cellEls[i].getBoundingClientRect(), pr = cellEls[i].querySelector('.inner').getBoundingClientRect();
@@ -222,7 +224,10 @@
       const a = Math.min(pr.width / 2 + m, cr.width / 2 - 4);
       const b = Math.min(pr.height / 2 + m, cr.height / 2 - 4);
       const aspect = Math.min(pr.width, pr.height) / Math.max(pr.width, pr.height, 1);
-      parts.push(`<path class="ring" data-key="c${i}" d="${ringPath(cx, cy, a, b, 2.35 + 0.75 * aspect, i + 1)}"/>`);
+      marks.push({
+        key: 'c' + i, cls: 'ring', x: cx - a - MARK_PAD, y: cy - b - MARK_PAD, w: 2 * (a + MARK_PAD), h: 2 * (b + MARK_PAD),
+        d: ringPath(a + MARK_PAD, b + MARK_PAD, a, b, 2.35 + 0.75 * aspect, i + 1)
+      });
     });
     if (lines.length) {
       const cw = cellEls[0].getBoundingClientRect();
@@ -237,10 +242,16 @@
         const ext = (Math.abs(ux) * cw.width + Math.abs(uy) * cw.height) / 2 - 8;
         const bend = (L.idx[0] % 2 ? 1 : -1) * 2.5;
         const ax = x1 - ux * ext, ay = y1 - uy * ext, bx = x4 + ux * ext, by = y4 + uy * ext;
-        parts.push(`<path class="strike" data-key="l${key}" d="M${ax.toFixed(1)} ${ay.toFixed(1)} Q${((ax + bx) / 2 - uy * bend).toFixed(1)} ${((ay + by) / 2 + ux * bend).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}"/>`);
+        const qx = (ax + bx) / 2 - uy * bend, qy = (ay + by) / 2 + ux * bend;
+        const x = Math.min(ax, qx, bx) - MARK_PAD, y = Math.min(ay, qy, by) - MARK_PAD;
+        marks.push({
+          key: 'l' + key, cls: 'strike', x, y, w: Math.max(ax, qx, bx) + MARK_PAD - x, h: Math.max(ay, qy, by) + MARK_PAD - y,
+          d: `M${(ax - x).toFixed(1)} ${(ay - y).toFixed(1)} Q${(qx - x).toFixed(1)} ${(qy - y).toFixed(1)} ${(bx - x).toFixed(1)} ${(by - y).toFixed(1)}`
+        });
       });
     }
-    ink.innerHTML = parts.join('');
+    const px = v => v.toFixed(1);
+    ink.innerHTML = marks.map(m => `<svg class="mark" viewBox="0 0 ${px(m.w)} ${px(m.h)}" style="left:${px(m.x)}px;top:${px(m.y)}px;width:${px(m.w)}px;height:${px(m.h)}px"><path class="${m.cls}" data-key="${m.key}" d="${m.d}"/></svg>`).join('');
     if (reduceMotion()) return;
     const toAnimate = anim.cell !== undefined ? ['c' + anim.cell] : [];
     (anim.lines || []).forEach(k => toAnimate.push('l' + k));
@@ -311,7 +322,10 @@
   const focusables = () => [...panel.querySelectorAll('button, input, textarea, summary, [tabindex]:not([tabindex="-1"])')]
     .filter(n => !n.disabled && n.tabIndex >= 0 && n.getClientRects().length);
 
-  function openPanel() {
+  let opener = settingsBtn;
+
+  function openPanel(e) {
+    opener = e && e.currentTarget instanceof HTMLElement ? e.currentTarget : settingsBtn;
     panel.hidden = false;
     scrim.hidden = false;
     page.setAttribute('inert', '');
@@ -326,7 +340,7 @@
     page.removeAttribute('inert');
     document.documentElement.classList.remove('locked');
     hideToast();
-    settingsBtn.focus({ preventScroll: true });
+    opener.focus({ preventScroll: true });
   }
 
   panel.addEventListener('keydown', e => {
@@ -339,8 +353,8 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  settingsBtn.addEventListener('click', openPanel);
-  $('emptySettings').addEventListener('click', openPanel);
+  // Настройки открывает любая кнопка с data-open-settings: шапка карточки, пустая колода, второй лист.
+  document.querySelectorAll('[data-open-settings]').forEach(b => b.addEventListener('click', openPanel));
   $('closeBtn').addEventListener('click', closePanel);
   scrim.addEventListener('click', closePanel);
 
