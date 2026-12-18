@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- AI Bullshit Bingo. Сделано by Max Kobilev — https://github.com/mkobilev -->
+<!-- AI Bullshit Bingo. Max Kobilev — https://github.com/mkobilev -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://mkobilev.github.io/ai-bullshit-game/</loc>
-    <lastmod>2026-12-15</lastmod>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://mkobilev.github.io/ai-bullshit-game/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://mkobilev.github.io/ai-bullshit-game/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://mkobilev.github.io/ai-bullshit-game/en/"/>
+    <loc>https://mkobilev.github.io/ai-bullshit-bingo/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mkobilev.github.io/ai-bullshit-bingo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mkobilev.github.io/ai-bullshit-bingo/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mkobilev.github.io/ai-bullshit-bingo/en/"/>
   </url>
   <url>
-    <loc>https://mkobilev.github.io/ai-bullshit-game/en/</loc>
-    <lastmod>2026-12-15</lastmod>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://mkobilev.github.io/ai-bullshit-game/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://mkobilev.github.io/ai-bullshit-game/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://mkobilev.github.io/ai-bullshit-game/en/"/>
+    <loc>https://mkobilev.github.io/ai-bullshit-bingo/en/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mkobilev.github.io/ai-bullshit-bingo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mkobilev.github.io/ai-bullshit-bingo/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mkobilev.github.io/ai-bullshit-bingo/en/"/>
   </url>
 </urlset>

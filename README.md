@@ -4,7 +4,7 @@
 
 **English.** AI Bullshit Bingo is a browser buzzword-bingo game on AI hype phrases. The Russian version is at the site root, the English one is in `en/`, and both share one stylesheet and one script.
 
-Сделано by [Max Kobilev](https://github.com/mkobilev).
+[Max Kobilev](https://github.com/mkobilev) 👨‍💻.
 
 ## Структура
 
@@ -27,19 +27,15 @@
 
 ## Публикация на GitHub Pages
 
-Адрес сайта в canonical, Open Graph, schema.org, sitemap, robots.txt и `404.html` записан как `https://mkobilev.github.io/ai-bullshit-game/`.
+Адрес сайта в canonical, Open Graph, schema.org, sitemap, robots.txt и `404.html` записан как `https://mkobilev.github.io/ai-bullshit-bingo/`.
 
-В имени репозитория намеренно нет слова bingo. Проверено на машине с Kaspersky и политикой запрета азартных игр: адрес, в пути которого есть это слово, относится к категории «Азартные игры», и антивирус блокирует любую страницу со ссылкой на него — в том числе страницу 404 этого сайта. Название игры при этом осталось прежним.
+Предупреждение про имя. На машинах, где Kaspersky работает с политикой запрета азартных игр, адрес со словом bingo в пути относится к категории «Азартные игры», и антивирус блокирует любые страницы со ссылкой на такой адрес — в том числе страницу 404 этого сайта. На машинах без такой политики проблем нет.
 
-1. Git в папке уже инициализирован, история ведётся в `main`. Создайте на GitHub пустой репозиторий `ai-bullshit-game` без README и отправьте туда ветку `main`:
+1. Репозиторий `github.com/mkobilev/ai-bullshit-bingo` создан, remote `origin` настроен. Чтобы залить текущее состояние:
 
    ```bash
-   git switch main
-   git remote add origin https://github.com/mkobilev/ai-bullshit-game.git
    git push -u origin main
    ```
-
-   Если стоит GitHub CLI, репозиторий можно создать одной командой: `gh repo create ai-bullshit-game --public --source=. --push`.
 
 2. В репозитории откройте Settings → Pages и проверьте, что в Build and deployment → Source стоит **GitHub Actions**.
 
@@ -49,7 +45,7 @@
 
 ## Если адрес сайта другой
 
-Замените `https://mkobilev.github.io/ai-bullshit-game/` на свой адрес поиском по репозиторию. Абсолютный адрес есть в `index.html`, `en/index.html`, `sitemap.xml`, `robots.txt` и `404.html`. Сами страницы друг на друга ссылаются относительными путями, поэтому в остальном сайт работает на любом адресе.
+Замените `https://mkobilev.github.io/ai-bullshit-bingo/` на свой адрес поиском по репозиторию. Абсолютный адрес есть в `index.html`, `en/index.html`, `sitemap.xml`, `robots.txt` и `404.html`. Сами страницы друг на друга ссылаются относительными путями, поэтому в остальном сайт работает на любом адресе.
 
 ## Правки
 

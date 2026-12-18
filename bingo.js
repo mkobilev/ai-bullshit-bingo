@@ -1,6 +1,6 @@
 /*!
  * AI Bullshit Bingo — bingo.js
- * Сделано by Max Kobilev — https://github.com/mkobilev
+ * Max Kobilev — https://github.com/mkobilev
  *
  * Логика игры. Язык страница приносит с собой: фразы лежат в разметке (блок .catalog),
  * строки интерфейса — в <script id="bingo-i18n" type="application/json">.

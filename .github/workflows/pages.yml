@@ -1,5 +1,5 @@
 # Публикация AI Bullshit Bingo на GitHub Pages: сайт обновляется после каждого push в main.
-# Сделано by Max Kobilev — https://github.com/mkobilev
+# Max Kobilev — https://github.com/mkobilev
 #
 # В Settings → Pages → Build and deployment → Source должно стоять «GitHub Actions».
 # Actions закреплены по хешу коммита; версия указана в комментарии.
